@@ -308,40 +308,89 @@
       </p>
     </section>
 
-    <!-- Tonight's Objective Card (Zero-Decision Pick based on SF Score + Uniqueness) -->
-    <section id="objective-card" class="rounded-2xl border border-[#e5a93b]/40 bg-[#151418] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="space-y-1.5 min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-mono uppercase tracking-widest text-[#e5a93b] font-bold">Tonight's Objective</span>
-          <span id="obj-rarity-badge" class="px-2 py-0.5 rounded-md border text-[10px] font-bold">Hidden Gem</span>
-          <span id="obj-sf-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 tabular-nums">SF 90</span>
+    <!-- Tonight's Auto Plan & Objective Card (Draft Build) -->
+    <section id="objective-card" class="rounded-2xl border border-[#e5a93b]/40 bg-[#151418] p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-[#e5a93b] font-bold">Tonight's Plan</span>
+          <span id="plan-summary-pill" class="px-2 py-0.5 rounded-md bg-stone-900 border border-[#2c2c34] text-[10px] font-mono text-stone-300 tabular-nums">≥30°</span>
+          <span id="obj-rarity-badge" class="hidden px-2 py-0.5 rounded-md border text-[10px] font-bold">Hidden Gem</span>
+          <span id="obj-sf-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 tabular-nums">Score 90</span>
         </div>
-        <h2 id="obj-headline" class="text-base sm:text-lg font-bold text-[#efeadd] leading-snug">
-          Shoot <span class="text-[#e5a93b]">Flaming Star Nebula</span> for 1.5 hrs tonight
-        </h2>
-        <p id="obj-sub" class="text-xs text-stone-400 font-mono tabular-nums">Loading tonight's best window...</p>
-        <div id="obj-goal-wrap" class="hidden pt-1 space-y-1 max-w-md">
-          <div class="flex items-center justify-between text-[11px] tabular-nums">
-            <span class="text-[#e5a93b] font-semibold" id="obj-goal-label">Goal Progress</span>
-            <span class="text-stone-300 font-mono" id="obj-goal-numbers">1.5 / 8.0 hrs (19%)</span>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-xl bg-[#0e0e11] border border-[#2c2c34] p-0.5">
+            <button id="btn-mode-autoplan" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#e5a93b] text-[#111114] transition">Auto Plan</button>
+            <button id="btn-mode-single" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-stone-100 transition">Single Pick</button>
           </div>
-          <div class="w-full h-1.5 rounded-full bg-stone-800 overflow-hidden">
-            <div id="obj-goal-bar" class="h-full rounded-full bg-[#e5a93b]" style="width:19%"></div>
-          </div>
+          <button id="btn-plan-shuffle" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-[11px] font-semibold text-stone-200 flex items-center gap-1 transition" title="Shuffle filler targets (keeps active goals locked)">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-[#e5a93b]"></i>
+            <span>Shuffle</span>
+          </button>
+          <button id="btn-plan-copy" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-[11px] font-semibold text-stone-200 flex items-center gap-1 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-stone-300"></i>
+            <span>Copy</span>
+          </button>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btn-obj-reroll" type="button" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-xs font-semibold text-stone-200 flex items-center gap-1.5 transition">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5 text-[#e5a93b]"></i>
-          <span>Pick Another</span>
-        </button>
-        <button id="btn-obj-view" type="button" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-xs font-semibold text-stone-200 transition">
-          Details
-        </button>
-        <button id="btn-obj-log" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-bold text-emerald-200 flex items-center gap-1.5 transition">
-          <i data-lucide="check" class="w-3.5 h-3.5"></i>
-          <span>Mark Shot</span>
-        </button>
+
+      <!-- Auto Plan View -->
+      <div id="autoplan-view" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
+          <span id="autoplan-subtitle">Goals first → Queue → Auto picks that actually hit their Bortle min ≥30°</span>
+          <div class="flex items-center gap-3 text-[10px] font-mono">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#e5a93b] inline-block"></span>Goal</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-400 inline-block"></span>Queue</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#ef6b63] inline-block"></span>LP ON</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#6dc4a5] inline-block"></span>LP OFF</span>
+          </div>
+        </div>
+        <!-- Dusk-to-Dawn Multi-Target Altitude Chart -->
+        <div id="autoplan-alt-wrap" class="rounded-xl bg-[#0e0e11] border border-[#27272e] p-2.5 sm:p-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-stone-400">
+            <span>Altitude · Dusk to Dawn (30° floor dashed)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 border-t border-dashed border-slate-300 inline-block"></span>Moon</span>
+          </div>
+          <div id="autoplan-alt-svg" class="w-full overflow-hidden"></div>
+        </div>
+        <!-- Dusk-to-Dawn Visual Timeline Bar -->
+        <div class="space-y-1">
+          <div id="autoplan-bar" class="w-full h-4 rounded-lg bg-[#0e0e11] border border-[#27272e] overflow-hidden flex"></div>
+          <div id="autoplan-ticks" class="flex justify-between text-[10px] font-mono text-stone-500 tabular-nums px-0.5"></div>
+        </div>
+        <!-- Stacked Handoff Rows -->
+        <div id="autoplan-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Classic Single Pick View (toggleable) -->
+      <div id="singlepick-view" class="hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <h2 id="obj-headline" class="text-base sm:text-lg font-bold text-[#efeadd] leading-snug">
+            Shoot <span class="text-[#e5a93b]">Flaming Star Nebula</span> for 1.5 hrs tonight
+          </h2>
+          <p id="obj-sub" class="text-xs text-stone-400 font-mono tabular-nums">Loading tonight's best window...</p>
+          <div id="obj-goal-wrap" class="hidden pt-1 space-y-1 max-w-md">
+            <div class="flex items-center justify-between text-[11px] tabular-nums">
+              <span class="text-[#e5a93b] font-semibold" id="obj-goal-label">Goal Progress</span>
+              <span class="text-stone-300 font-mono" id="obj-goal-numbers">1.5 / 8.0 hrs (19%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-stone-800 overflow-hidden">
+              <div id="obj-goal-bar" class="h-full rounded-full bg-[#e5a93b]" style="width:19%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-obj-reroll" type="button" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-xs font-semibold text-stone-200 flex items-center gap-1.5 transition">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-[#e5a93b]"></i>
+            <span>Pick Another</span>
+          </button>
+          <button id="btn-obj-view" type="button" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-[#2c2c34] text-xs font-semibold text-stone-200 transition">
+            Details
+          </button>
+          <button id="btn-obj-log" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-bold text-emerald-200 flex items-center gap-1.5 transition">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Mark Shot</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -404,6 +453,29 @@
               <option value="peak_alt">Peak Altitude</option>
             </select>
           </div>
+        </div>
+      </div>
+
+      <!-- Time Window Filter (Start / Stop Sliders) -->
+      <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Time Window (≥30°)</span>
+            <span id="time-win-readout" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700/80 text-[10px] font-mono font-semibold text-[#e5a93b] tabular-nums">Full Night</span>
+          </div>
+          <button id="btn-reset-time-win" type="button" class="hidden text-[10px] font-semibold text-cyan-300 hover:text-cyan-200 transition">Full Night</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center gap-2.5 text-[11px] text-slate-400">
+            <span class="w-9 shrink-0 font-mono text-[10px] uppercase">Start</span>
+            <input id="slider-win-start" type="range" min="0" max="60" step="1" value="0" class="w-full accent-[#e5a93b] cursor-pointer h-1.5" />
+            <span id="label-win-start" class="w-16 shrink-0 text-right font-mono text-[10px] text-stone-200 tabular-nums">7:00 PM</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-[11px] text-slate-400">
+            <span class="w-9 shrink-0 font-mono text-[10px] uppercase">Stop</span>
+            <input id="slider-win-end" type="range" min="0" max="60" step="1" value="60" class="w-full accent-[#e5a93b] cursor-pointer h-1.5" />
+            <span id="label-win-end" class="w-16 shrink-0 text-right font-mono text-[10px] text-stone-200 tabular-nums">6:00 AM</span>
+          </label>
         </div>
       </div>
     </section>
@@ -933,7 +1005,7 @@
       { id: 'M5', rarity: 2,      name: 'M5',      common: 'M5 Globular Cluster',  con: 'Serpens',    type: 'Globular Cluster',   band: 'Broadband',  lp: 'OFF', ra: 15.309, dec: 2.081,  maj: 23,  min: 23,  mag: 5.6, exp: '15–30 min', tip: 'One of the brightest globular clusters in the northern sky.' },
       { id: 'M15', rarity: 2,     name: 'M15',     common: 'Great Pegasus Cluster',con: 'Pegasus',    type: 'Globular Cluster',   band: 'Broadband',  lp: 'OFF', ra: 21.499, dec: 12.167, maj: 18,  min: 18,  mag: 6.2, exp: '15–30 min', tip: 'Ultra-dense blazing star core — easy autumn warm-up shot.' },
       { id: 'M22', rarity: 2,     name: 'M22',     common: 'Sagittarius Cluster',  con: 'Sagittarius',type: 'Globular Cluster',   band: 'Broadband',  lp: 'OFF', ra: 18.607, dec: -23.905,maj: 32,  min: 32,  mag: 5.1, exp: '15–30 min', tip: 'Huge and bright summer cluster sitting against the Milky Way starfield.' },
-      { id: 'M44', rarity: 2,     name: 'M44',     common: 'Beehive Cluster',      con: 'Cancer',     type: 'Globular Cluster',   band: 'Broadband',  lp: 'OFF', ra: 8.674,  dec: 19.667, maj: 95,  min: 95,  mag: 3.7, exp: '15–30 min', tip: 'Wide open star cluster — shines on S30 Pro wide frame.' },
+      { id: 'M44', rarity: 2,     name: 'M44',     common: 'Beehive Cluster',      con: 'Cancer',     type: 'Open Cluster',   band: 'Broadband',  lp: 'OFF', ra: 8.674,  dec: 19.667, maj: 95,  min: 95,  mag: 3.7, exp: '15–30 min', tip: 'Wide open star cluster — shines on S30 Pro wide frame.' },
       { id: 'NGC6888', rarity: 2, name: 'NGC 6888',common: 'Crescent Nebula',      con: 'Cygnus',     type: 'Emission Nebula',    band: 'Narrowband', lp: 'ON',  ra: 20.202, dec: 38.355, maj: 18,  min: 12,  mag: 8.8, exp: '60–120 min',tip: 'Brain-like glowing hydrogen shell in Cygnus. Stunning on S50 Pro with LP ON!' },
       { id: 'IC1396', rarity: 2,  name: 'IC 1396', common: "Elephant's Trunk",    con: 'Cepheus',    type: 'Emission Nebula',    band: 'Narrowband', lp: 'ON',  ra: 21.652, dec: 57.488, maj: 170, min: 140, mag: 3.5, exp: '90–180 min',tip: 'Dramatic dark dust pillar! S50 Pro frames the trunk cleanly; S30 Pro gets the wide basin.' },
       { id: 'NGC7635', rarity: 3, name: 'NGC 7635',common: 'Bubble Nebula',        con: 'Cassiopeia', type: 'Emission Nebula',    band: 'Narrowband', lp: 'ON',  ra: 23.346, dec: 61.202, maj: 15,  min: 8,   mag: 10.0,exp: '60–120 min',tip: 'Glowing translucent soap bubble blown by a giant star! Unique S50 Pro showpiece.' },
@@ -1455,7 +1527,7 @@
     // Scale baseline exposure range (e.g. "60–120 min") for selected Bortle class
     function computeBortleExp(baseExp, band, bortle) {
       const m = String(baseExp || '').match(/(\d+)\s*[–-]\s*(\d+)/);
-      if (!m) return { text: baseExp, mult: 1 };
+      if (!m) return { text: baseExp, mult: 1, loMin: 60, hiMin: 180 };
       let lo = parseInt(m[1], 10);
       let hi = parseInt(m[2], 10);
       const b = bortle || 4;
@@ -1478,9 +1550,9 @@
       hi = Math.max(lo + 15, roundMin(hi * mult));
       if (hi >= 120) {
         const fmtHr = v => (v / 60).toFixed(v % 60 === 0 ? 0 : 1);
-        return { text: `${fmtHr(lo)}–${fmtHr(hi)} hrs`, mult };
+        return { text: `${fmtHr(lo)}–${fmtHr(hi)} hrs`, mult, loMin: lo, hiMin: hi };
       }
-      return { text: `${lo}–${hi} min`, mult };
+      return { text: `${lo}–${hi} min`, mult, loMin: lo, hiMin: hi };
     }
 
     // Build crisp SVG showing full sensor outline, glowing crop box, and target oval
@@ -1830,6 +1902,11 @@
       queue: loadSavedQueue(),
       shotLog: loadShotLog(),
       objectiveTargetId: null,
+      planMode: 'auto',
+      planShuffleSeed: 0,
+      autoPlanBlocks: [],
+      timeWinStartIdx: null,
+      timeWinEndIdx: null,
       objectiveExcludeIds: [],
       logModalTargetId: null,
       pendingLogPhoto: null,
@@ -1958,6 +2035,45 @@
       }
     }
 
+    function syncTimeWindowSliders(resetToFull = false) {
+      const night = state.nightData;
+      if (!night || !night.samples) return;
+      const darkSamples = night.samples.filter(s => s.isDark);
+      const maxIdx = Math.max(1, darkSamples.length - 1);
+      const sEl = document.getElementById('slider-win-start');
+      const eEl = document.getElementById('slider-win-end');
+      if (!sEl || !eEl) return;
+
+      sEl.max = String(maxIdx);
+      eEl.max = String(maxIdx);
+      if (resetToFull || state.timeWinStartIdx === null || state.timeWinEndIdx === null || state.timeWinEndIdx > maxIdx) {
+        state.timeWinStartIdx = 0;
+        state.timeWinEndIdx = maxIdx;
+      }
+      if (state.timeWinStartIdx >= state.timeWinEndIdx) {
+        state.timeWinStartIdx = Math.max(0, state.timeWinEndIdx - 1);
+      }
+      sEl.value = String(state.timeWinStartIdx);
+      eEl.value = String(state.timeWinEndIdx);
+
+      const startH = darkSamples[state.timeWinStartIdx]?.localH ?? night.duskLocal;
+      const endH = darkSamples[state.timeWinEndIdx]?.localH ?? night.dawnLocal;
+      const isFull = state.timeWinStartIdx === 0 && state.timeWinEndIdx === maxIdx;
+      const hrs = Math.max(0, (state.timeWinEndIdx - state.timeWinStartIdx) / 6);
+
+      document.getElementById('label-win-start').textContent = formatClock(startH);
+      document.getElementById('label-win-end').textContent = formatClock(endH);
+      const readout = document.getElementById('time-win-readout');
+      const resetBtn = document.getElementById('btn-reset-time-win');
+      if (isFull) {
+        readout.textContent = 'Full Night';
+        resetBtn.classList.add('hidden');
+      } else {
+        readout.textContent = `${formatClock(startH).replace(':00 ','')}–${formatClock(endH).replace(':00 ','')} (${hrs.toFixed(1)}h)`;
+        resetBtn.classList.remove('hidden');
+      }
+    }
+
     function getFilteredAndSorted() {
       const q = state.search.trim().toLowerCase();
       let list = state.analyzed.map(t => {
@@ -1993,6 +2109,25 @@
         // Default "All Targets": on bright Moon nights, cleanly hide Broadband unless Moon sets with >=1.5h dark OR user clicked override
         if (brightMoon && !state.overrideLpOff && t.band === 'Broadband' && !t.goAfterMoonset && !q) {
           return false;
+        }
+        // Custom Start/Stop time window filter (show only targets >= 30° inside chosen window)
+        if (!q && state.nightData && state.nightData.samples && state.timeWinStartIdx !== null && state.timeWinEndIdx !== null) {
+          const darkSamples = state.nightData.samples.filter(s => s.isDark);
+          const maxIdx = Math.max(1, darkSamples.length - 1);
+          const isNarrowed = state.timeWinStartIdx > 0 || state.timeWinEndIdx < maxIdx;
+          if (isNarrowed) {
+            let winSlots30 = 0;
+            const sIdx = Math.max(0, state.timeWinStartIdx);
+            const eIdx = Math.min(darkSamples.length - 1, state.timeWinEndIdx);
+            for (let i = sIdx; i <= eIdx; i++) {
+              if (altAz(t.ra, t.dec, darkSamples[i].jd, state.location.lat, state.location.lon) >= 30) {
+                winSlots30++;
+              }
+            }
+            // Must be >= 30° for at least 30 min (or half the selected window if window < 1h)
+            const needed = Math.min(3, Math.max(1, Math.floor((eIdx - sIdx + 1) * 0.5)));
+            if (winSlots30 < needed) return false;
+          }
         }
         return true;
       });
@@ -2588,21 +2723,443 @@
       return chosen;
     }
 
-    function renderObjective(forceReroll = false) {
-      const card = document.getElementById('objective-card');
-      const pick = pickObjective(forceReroll);
-      if (!pick) {
-        card.classList.add('hidden');
+    function buildAutoPlan(shuffleSeed = 0) {
+      const night = state.nightData;
+      const loc = state.location;
+      if (!night || !night.samples || !state.analyzed.length) return [];
+
+      const darkSamples = night.samples.filter(s => s.isDark);
+      if (darkSamples.length < 3) return [];
+      const nSlots = darkSamples.length;
+      const stepHrs = 1 / 6; // 10 min per slot
+      const assigned = new Array(nSlots).fill(null);
+
+      // Helper: build full scored candidate list with exact slot altitude arrays
+      const candidates = state.analyzed
+        .filter(t => (90 - Math.abs(loc.lat - t.dec)) >= 15 && t.hoursAbove30 >= 0.5)
+        .map(t => {
+          const framing = evaluateFraming(t, state.scope, state.crop);
+          const sf = computeStarFrameScore(t, framing, night);
+          const lg = state.shotLog[t.id];
+          const goalHrs = lg && lg.goal ? Number(lg.goal) : 0;
+          const loggedHrs = lg ? Number(lg.hours || 0) : 0;
+          const remainingGoalHrs = goalHrs > loggedHrs ? (goalHrs - loggedHrs) : 0;
+          const hasActiveGoal = remainingGoalHrs > 0.1;
+          const inQueue = state.queue.includes(t.id);
+          const isHiddenLogged = lg && lg.hidden && !hasActiveGoal;
+          const bExp = computeBortleExp(t.exp, t.band, state.bortle);
+          const minHrs = Math.max(0.5, (bExp.loMin || 60) / 60);
+          const maxHrs = Math.max(minHrs + 0.5, (bExp.hiMin || 180) / 60);
+          const alts = darkSamples.map(s => altAz(t.ra, t.dec, s.jd, loc.lat, loc.lon));
+          return { ...t, framing, sf, lg, goalHrs, loggedHrs, remainingGoalHrs, hasActiveGoal, inQueue, isHiddenLogged, minHrs, maxHrs, bExpText: bExp.text, alts };
+        });
+
+      const usedIds = new Set();
+
+      // Helper: find best contiguous FREE window where target alt >= 30°
+      function findBestFreeWindow(alts, minSlots, maxSlots) {
+        let best = null;
+        let runStart = -1;
+        for (let i = 0; i <= nSlots; i++) {
+          const ok = i < nSlots && assigned[i] === null && alts[i] >= 30;
+          if (ok && runStart === -1) runStart = i;
+          if (!ok && runStart !== -1) {
+            const runLen = i - runStart;
+            if (runLen >= minSlots) {
+              if (maxSlots && runLen > maxSlots) {
+                // Pick the slice of length maxSlots with highest average altitude
+                let bestSliceSum = -Infinity, bestSliceStart = runStart;
+                for (let s = runStart; s <= i - maxSlots; s++) {
+                  let sum = 0;
+                  for (let k = s; k < s + maxSlots; k++) sum += alts[k];
+                  if (sum > bestSliceSum) { bestSliceSum = sum; bestSliceStart = s; }
+                }
+                const avg = bestSliceSum / maxSlots;
+                if (!best || avg > best.avg) best = { start: bestSliceStart, end: bestSliceStart + maxSlots, avg };
+              } else {
+                let sum = 0;
+                for (let k = runStart; k < i; k++) sum += alts[k];
+                const avg = sum / runLen;
+                if (!best || runLen > best.len || (runLen === best.len && avg > best.avg)) {
+                  best = { start: runStart, end: i, len: runLen, avg };
+                }
+              }
+            }
+            runStart = -1;
+          }
+        }
+        return best;
+      }
+
+      // Priority 1: Active unfinished Goals (locked in first, capped at remaining goal hours)
+      const goals = candidates
+        .filter(c => c.hasActiveGoal && c.moonFriendly)
+        .sort((a, b) => (b.sf.total - a.sf.total));
+      for (const g of goals) {
+        const maxSlots = Math.max(3, Math.ceil(g.remainingGoalHrs / stepHrs));
+        const win = findBestFreeWindow(g.alts, 3, maxSlots); // min 30 min
+        if (!win) continue;
+        for (let i = win.start; i < win.end; i++) {
+          assigned[i] = { target: g, role: 'GOAL' };
+        }
+        usedIds.add(g.id);
+      }
+
+      // Priority 2: Saved Queue targets (fill open gaps before/after goals)
+      const queued = candidates
+        .filter(c => c.inQueue && !usedIds.has(c.id) && !c.isHiddenLogged && c.moonFriendly)
+        .sort((a, b) => (b.sf.total - a.sf.total));
+      for (const q of queued) {
+        const win = findBestFreeWindow(q.alts, 4, null); // min 40 min
+        if (!win) continue;
+        for (let i = win.start; i < win.end; i++) {
+          assigned[i] = { target: q, role: 'QUEUE' };
+        }
+        usedIds.add(q.id);
+      }
+
+      // Priority 3: Fill remaining open gaps with real deep-sky targets (skip plain Open Clusters / Double Stars
+      // in Auto picks — M45 is typed 'Reflection Nebula' so it stays eligible, and Goals/Queue still schedule anything)
+      const skipInAuto = t => t.type === 'Open Cluster' || t.type === 'Double Star';
+      const fillerPool = candidates
+        .filter(c => !usedIds.has(c.id) && !c.isHiddenLogged && c.moonFriendly && !skipInAuto(c))
+        .sort((a, b) => (b.sf.total - a.sf.total));
+
+      // Shuffle slightly within top tier if user tapped Shuffle
+      const getGap = () => {
+        let bestGap = null;
+        let gs = -1;
+        for (let i = 0; i <= nSlots; i++) {
+          const free = i < nSlots && assigned[i] === null;
+          if (free && gs === -1) gs = i;
+          if (!free && gs !== -1) {
+            const len = i - gs;
+            if (len >= 5 && (!bestGap || len > bestGap.len)) {
+              bestGap = { start: gs, end: i, len };
+            }
+            gs = -1;
+          }
+        }
+        return bestGap;
+      };
+
+      // Track unfillable gaps so we don't spin infinitely when no target meets its Bortle min
+      const deadGaps = new Set();
+      let safety = 0;
+      while (safety < 12) {
+        safety++;
+        // Find largest gap >= 3 slots (30 min) not yet marked unfillable
+        let gap = null;
+        let gs = -1;
+        for (let i = 0; i <= nSlots; i++) {
+          const free = i < nSlots && assigned[i] === null;
+          if (free && gs === -1) gs = i;
+          if (!free && gs !== -1) {
+            const len = i - gs;
+            const key = `${gs}-${i}`;
+            if (len >= 3 && !deadGaps.has(key) && (!gap || len > gap.len)) {
+              gap = { start: gs, end: i, len, key };
+            }
+            gs = -1;
+          }
+        }
+        if (!gap) break;
+
+        const rankedForGap = [];
+        for (const c of fillerPool) {
+          if (usedIds.has(c.id)) continue;
+          // STRICT Bortle quality gate: must meet target's Bortle-adjusted minimum integration time!
+          // No artificial max cap on AUTO picks — let a great target ride its full ≥30° window (Goals cap at remaining goal hours).
+          const minSlotsNeeded = Math.max(3, Math.ceil(c.minHrs / stepHrs));
+
+          // Find best contiguous slice >= 30° inside this gap
+          let rStart = -1, bestStart = -1, bestLen = 0;
+          for (let i = gap.start; i <= gap.end; i++) {
+            const ok = i < gap.end && c.alts[i] >= 30;
+            if (ok && rStart === -1) rStart = i;
+            if (!ok && rStart !== -1) {
+              if (i - rStart > bestLen) { bestLen = i - rStart; bestStart = rStart; }
+              rStart = -1;
+            }
+          }
+          if (bestLen < minSlotsNeeded) continue; // skip — would be half-ass wasted data!
+
+          let pickStart = bestStart;
+          let pickLen = bestLen;
+
+          let avgAlt = 0;
+          for (let k = pickStart; k < pickStart + pickLen; k++) avgAlt += c.alts[k];
+          avgAlt /= pickLen;
+          const rankScore = c.sf.total + (pickLen / gap.len) * 6 + (avgAlt / 90) * 4;
+          rankedForGap.push({ c, start: pickStart, end: pickStart + pickLen, rankScore });
+        }
+        if (!rankedForGap.length) {
+          deadGaps.add(gap.key);
+          continue;
+        }
+        rankedForGap.sort((a, b) => b.rankScore - a.rankScore);
+        // Pick index rotated by shuffleSeed within top 6 qualifying contenders
+        const pickPoolSize = Math.min(6, rankedForGap.length);
+        const choice = rankedForGap[shuffleSeed % pickPoolSize];
+        for (let i = choice.start; i < choice.end; i++) {
+          assigned[i] = { target: choice.c, role: 'AUTO' };
+        }
+        usedIds.add(choice.c.id);
+      }
+
+      // Collapse contiguous assigned slots into clean schedule blocks
+      const blocks = [];
+      let bStart = 0;
+      while (bStart < nSlots) {
+        const cur = assigned[bStart];
+        let bEnd = bStart + 1;
+        while (bEnd < nSlots) {
+          const nxt = assigned[bEnd];
+          const same = (!cur && !nxt) || (cur && nxt && cur.target.id === nxt.target.id && cur.role === nxt.role);
+          if (!same) break;
+          bEnd++;
+        }
+        blocks.push({
+          startIdx: bStart,
+          endIdx: bEnd,
+          startH: darkSamples[bStart].localH,
+          endH: darkSamples[bEnd - 1].localH + stepHrs,
+          hrs: Number(((bEnd - bStart) * stepHrs).toFixed(1)),
+          target: cur ? cur.target : null,
+          role: cur ? cur.role : 'OPEN'
+        });
+        bStart = bEnd;
+      }
+      return blocks;
+    }
+
+    function buildAutoPlanAltSVG(blocks) {
+      const night = state.nightData;
+      if (!night || !night.samples) return '';
+      const darkSamples = night.samples.filter(s => s.isDark);
+      const activeBlocks = blocks.filter(b => b.target);
+      if (darkSamples.length < 3 || !activeBlocks.length) return '';
+
+      const W = 640, H = 168;
+      const padL = 28, padR = 10, padT = 10, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = darkSamples.length;
+      const xAt = idx => padL + (idx / Math.max(1, n - 1)) * plotW;
+      const yAt = deg => padT + plotH - (Math.max(0, Math.min(90, deg)) / 90) * plotH;
+
+      // Grid lines (0°, 30°, 60°, 90°)
+      const gridLines = [0, 30, 60, 90].map(deg => {
+        const y = yAt(deg).toFixed(1);
+        const dash = deg === 30 ? 'stroke-dasharray="4 3" stroke="#e5a93b" stroke-opacity="0.55"' : 'stroke="#27272e" stroke-opacity="0.9"';
+        const lblCol = deg === 30 ? '#e5a93b' : '#78716c';
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" ${dash} stroke-width="1"/>
+          <text x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end" fill="${lblCol}" font-size="9" font-family="ui-monospace, monospace">${deg}°</text>`;
+      }).join('');
+
+      // Time ticks along X axis
+      const tickCount = 4;
+      const xTicks = [];
+      for (let k = 0; k <= tickCount; k++) {
+        const idx = Math.round((k / tickCount) * (n - 1));
+        const x = xAt(idx).toFixed(1);
+        const lbl = formatClock(darkSamples[idx].localH).replace(':00 ', '');
+        const anchor = k === 0 ? 'start' : (k === tickCount ? 'end' : 'middle');
+        xTicks.push(`<text x="${x}" y="${H - 5}" text-anchor="${anchor}" fill="#78716c" font-size="9" font-family="ui-monospace, monospace">${lbl}</text>`);
+      }
+
+      // Moon altitude curve (dashed silver/slate)
+      const moonPts = darkSamples.map((s, i) => `${xAt(i).toFixed(1)},${yAt(s.moonAlt).toFixed(1)}`).join(' ');
+      const moonLine = `<polyline points="${moonPts}" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity="0.65"/>`;
+
+      // Target curves (dim dashed full curve + bold solid scheduled slice + subtle area fill)
+      const colorFor = b => b.role === 'GOAL'
+        ? '#e5a93b'
+        : b.role === 'QUEUE'
+          ? '#38bdf8'
+          : (b.target.lp === 'ON' ? '#ef6b63' : '#6dc4a5');
+
+      const seenTargetIds = new Set();
+      const targetLayers = activeBlocks.map(b => {
+        const t = b.target;
+        const col = colorFor(b);
+        const alts = t.alts || darkSamples.map(s => altAz(t.ra, t.dec, s.jd, state.location.lat, state.location.lon));
+
+        // Subtle full-night dashed path (once per target)
+        let fullPath = '';
+        if (!seenTargetIds.has(t.id)) {
+          seenTargetIds.add(t.id);
+          const fPts = alts.map((a, i) => `${xAt(i).toFixed(1)},${yAt(a).toFixed(1)}`).join(' ');
+          fullPath = `<polyline points="${fPts}" fill="none" stroke="${col}" stroke-width="1" stroke-opacity="0.28" stroke-dasharray="2 3"/>`;
+        }
+
+        // Scheduled active window slice
+        const sIdx = b.startIdx;
+        const eIdx = Math.min(n - 1, b.endIdx);
+        const segPts = [];
+        for (let i = sIdx; i <= eIdx; i++) segPts.push(`${xAt(i).toFixed(1)},${yAt(alts[i]).toFixed(1)}`);
+        const baseY = yAt(0).toFixed(1);
+        const areaPts = `${xAt(sIdx).toFixed(1)},${baseY} ` + segPts.join(' ') + ` ${xAt(eIdx).toFixed(1)},${baseY}`;
+
+        // Short label at midpoint of active segment
+        const midIdx = Math.round((sIdx + eIdx) / 2);
+        const midX = xAt(midIdx);
+        const midY = Math.max(padT + 9, yAt(alts[midIdx]) - 7);
+        const shortName = t.common.length > 14 ? t.name : t.common;
+
+        return `${fullPath}
+          <polygon points="${areaPts}" fill="${col}" fill-opacity="0.12"/>
+          <polyline points="${segPts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${xAt(sIdx).toFixed(1)}" cy="${yAt(alts[sIdx]).toFixed(1)}" r="2.6" fill="${col}"/>
+          <circle cx="${xAt(eIdx).toFixed(1)}" cy="${yAt(alts[eIdx]).toFixed(1)}" r="2.6" fill="${col}"/>
+          <text x="${midX.toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" fill="${col}" font-size="9.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif">${shortName}</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Tonight target and Moon altitude curves">${gridLines}${moonLine}${targetLayers}${xTicks.join('')}</svg>`;
+    }
+
+    function renderAutoPlan() {
+      const blocks = buildAutoPlan(state.planShuffleSeed);
+      state.autoPlanBlocks = blocks;
+      const bar = document.getElementById('autoplan-bar');
+      const ticks = document.getElementById('autoplan-ticks');
+      const list = document.getElementById('autoplan-list');
+      const summaryPill = document.getElementById('plan-summary-pill');
+
+      const activeBlocks = blocks.filter(b => b.target);
+      const totalPlanned = activeBlocks.reduce((s, b) => s + b.hrs, 0);
+      const night = state.nightData;
+      const totalDark = night ? Math.max(0.5, night.dawnLocal - night.duskLocal) : 0;
+
+      const altSvgWrap = document.getElementById('autoplan-alt-wrap');
+      const altSvgEl = document.getElementById('autoplan-alt-svg');
+      if (!activeBlocks.length) {
+        if (altSvgWrap) altSvgWrap.classList.add('hidden');
+        bar.innerHTML = '<div class="w-full h-full bg-stone-900"></div>';
+        ticks.innerHTML = '';
+        summaryPill.textContent = 'No targets ≥30°';
+        list.innerHTML = '<div class="text-xs text-stone-400 bg-[#0e0e11] border border-[#27272e] rounded-xl p-3">No Moon-friendly targets stay ≥30° long enough tonight. Try adjusting your date or Moon filters.</div>';
         return;
       }
+
+      if (altSvgWrap && altSvgEl) {
+        altSvgWrap.classList.remove('hidden');
+        altSvgEl.innerHTML = buildAutoPlanAltSVG(blocks);
+      }
+      summaryPill.textContent = `${activeBlocks.length} target${activeBlocks.length === 1 ? '' : 's'} · ${totalPlanned.toFixed(1)}h / ${totalDark.toFixed(1)}h dark`;
+
+      const totalSlots = blocks.reduce((s, b) => s + (b.endIdx - b.startIdx), 0);
+      bar.innerHTML = blocks.map(b => {
+        const pct = ((b.endIdx - b.startIdx) / totalSlots) * 100;
+        if (!b.target) {
+          return `<div style="width:${pct}%" class="h-full bg-[#131317]" title="Open gap ${formatClock(b.startH)}–${formatClock(b.endH)}"></div>`;
+        }
+        const bg = b.role === 'GOAL'
+          ? 'bg-[#e5a93b]'
+          : b.role === 'QUEUE'
+            ? 'bg-sky-400'
+            : (b.target.lp === 'ON' ? 'bg-[#ef6b63]' : 'bg-[#6dc4a5]');
+        return `<button type="button" data-plan-id="${b.target.id}" style="width:${pct}%" class="plan-block-btn h-full ${bg} hover:brightness-110 transition border-r border-[#0e0e11]/60 last:border-r-0" title="${b.target.common} (${formatClock(b.startH)}–${formatClock(b.endH)})"></button>`;
+      }).join('');
+
+      // 5 clean evenly spaced time ticks
+      if (night) {
+        const tickHrs = [0, 0.25, 0.5, 0.75, 1].map(f => night.duskLocal + (night.dawnLocal - night.duskLocal) * f);
+        ticks.innerHTML = tickHrs.map(h => `<span>${formatClock(h).replace(':00 ', '')}</span>`).join('');
+      }
+
+      list.innerHTML = activeBlocks.map(b => {
+        const t = b.target;
+        const roleBadge = b.role === 'GOAL'
+          ? '<span class="px-1.5 py-0.5 rounded bg-[#e5a93b]/20 border border-[#e5a93b]/60 text-[10px] font-bold text-[#f5cb75] shrink-0">GOAL</span>'
+          : b.role === 'QUEUE'
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold text-sky-200 shrink-0">QUEUE</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-stone-800 border border-[#2c2c34] text-[10px] font-bold text-stone-300 shrink-0">AUTO</span>';
+        const lpCls = t.lp === 'ON'
+          ? 'bg-[#ef6b63]/15 border-[#ef6b63]/40 text-[#f59c96]'
+          : 'bg-[#6dc4a5]/15 border-[#6dc4a5]/40 text-[#98dbc3]';
+        const borderAccent = b.role === 'GOAL'
+          ? 'border-[#e5a93b]/45 bg-[#1b1812]'
+          : b.role === 'QUEUE'
+            ? 'border-sky-400/35 bg-[#10161d]'
+            : 'border-[#27272e] bg-[#0e0e11]';
+        const goalNote = b.role === 'GOAL'
+          ? ` · ${t.remainingGoalHrs.toFixed(1)}h left of ${t.goalHrs.toFixed(1)}h`
+          : (b.role === 'AUTO' && t.minHrs ? ` · Min ${t.minHrs.toFixed(1)}h (B${state.bortle}) · Peak ${t.peakAlt}°` : ` · Peak ${t.peakAlt}°`);
+        return `<div data-plan-id="${t.id}" class="plan-row cursor-pointer rounded-xl border ${borderAccent} hover:border-[#e5a93b]/60 px-3 py-2.5 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-[11px] font-mono font-semibold text-stone-200 tabular-nums whitespace-nowrap">${formatClock(b.startH).replace(':00 ','')}–${formatClock(b.endH).replace(':00 ','')}</span>
+              <span class="text-[10px] font-mono text-stone-400 tabular-nums whitespace-nowrap">(${b.hrs.toFixed(1)}h)</span>
+              ${roleBadge}
+              <span class="px-1.5 py-0.5 rounded border ${lpCls} text-[10px] font-semibold whitespace-nowrap">LP ${t.lp}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="text-sm font-bold text-[#efeadd] truncate">${t.common}</span>
+              <span class="text-[11px] font-mono text-stone-400">${t.name}</span>
+              <span class="text-[11px] text-stone-400 tabular-nums">Moon ${t.moonDist}°${goalNote}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 tabular-nums whitespace-nowrap">TS ${t.sf.total}</span>
+            <button type="button" data-plan-log="${t.id}" class="plan-log-btn p-1.5 rounded-lg bg-stone-900 hover:bg-emerald-500/20 border border-[#2c2c34] hover:border-emerald-400/50 text-stone-300 hover:text-emerald-200 transition" title="Log session">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderObjective(forceReroll = false) {
+      const card = document.getElementById('objective-card');
+      const autoView = document.getElementById('autoplan-view');
+      const singleView = document.getElementById('singlepick-view');
+      const btnAuto = document.getElementById('btn-mode-autoplan');
+      const btnSingle = document.getElementById('btn-mode-single');
+      const btnShuffle = document.getElementById('btn-plan-shuffle');
+      const btnCopy = document.getElementById('btn-plan-copy');
+      const summaryPill = document.getElementById('plan-summary-pill');
+      const rarBadge = document.getElementById('obj-rarity-badge');
+      const sfBadge = document.getElementById('obj-sf-badge');
+
       card.classList.remove('hidden');
+
+      const isAuto = state.planMode === 'auto';
+      btnAuto.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ' + (isAuto ? 'bg-[#e5a93b] text-[#111114]' : 'text-stone-400 hover:text-stone-100');
+      btnSingle.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ' + (!isAuto ? 'bg-[#e5a93b] text-[#111114]' : 'text-stone-400 hover:text-stone-100');
+
+      if (isAuto) {
+        autoView.classList.remove('hidden');
+        singleView.classList.add('hidden');
+        summaryPill.classList.remove('hidden');
+        btnShuffle.classList.remove('hidden');
+        btnCopy.classList.remove('hidden');
+        rarBadge.classList.add('hidden');
+        sfBadge.classList.add('hidden');
+        renderAutoPlan();
+        return;
+      }
+
+      autoView.classList.add('hidden');
+      singleView.classList.remove('hidden');
+      summaryPill.classList.add('hidden');
+      btnShuffle.classList.add('hidden');
+      btnCopy.classList.add('hidden');
+      rarBadge.classList.remove('hidden');
+      sfBadge.classList.remove('hidden');
+
+      const pick = pickObjective(forceReroll);
+      if (!pick) {
+        singleView.innerHTML = '<p class="text-xs text-stone-400">No qualifying target found tonight.</p>';
+        return;
+      }
 
       const recHrs = Math.min(pick.hoursAbove30, Math.max(1.0, Math.min(2.5, Math.round(pick.hoursAbove30 * 0.4 * 2) / 2)));
       const recStart = pick.winStart !== null ? formatClock(pick.winStart) : 'tonight';
       const recEnd = pick.winStart !== null ? formatClock(pick.winStart + recHrs) : '';
       const existing = state.shotLog[pick.id];
 
-      const rarBadge = document.getElementById('obj-rarity-badge');
       const goalWrap = document.getElementById('obj-goal-wrap');
       if (pick.hasActiveGoal && existing) {
         const g = Number(existing.goal);
@@ -2625,7 +3182,7 @@
         goalWrap.classList.add('hidden');
       }
 
-      document.getElementById('obj-sf-badge').textContent = `Score ${pick.sf.total}`;
+      sfBadge.textContent = `Score ${pick.sf.total}`;
       const loggedNote = existing ? ` · Logged: ${existing.nights}n / ${Number(existing.hours).toFixed(1)}h` : '';
       document.getElementById('obj-sub').textContent =
         `${pick.name} · LP ${pick.lp} · ${recStart}${recEnd ? '–' + recEnd : ''} (${pick.hoursAbove30.toFixed(1)}h >30°) · Moon ${pick.moonDist}° away${loggedNote}`;
@@ -2672,6 +3229,7 @@
 
     function fullRender() {
       recompute();
+      syncTimeWindowSliders(true);
       renderHeaderControls();
       renderMoonBanner();
       renderConditionsBar();
@@ -2713,6 +3271,29 @@
       document.getElementById('btn-obj-reroll').addEventListener('click', () => renderObjective(true));
       document.getElementById('btn-obj-view').addEventListener('click', () => { if (state.objectiveTargetId) openDetailModal(state.objectiveTargetId); });
       document.getElementById('btn-obj-log').addEventListener('click', () => { if (state.objectiveTargetId) openLogModal(state.objectiveTargetId); });
+      document.getElementById('btn-mode-autoplan').addEventListener('click', () => { state.planMode = 'auto'; renderObjective(false); });
+      document.getElementById('btn-mode-single').addEventListener('click', () => { state.planMode = 'single'; renderObjective(false); });
+      document.getElementById('btn-plan-shuffle').addEventListener('click', () => { state.planShuffleSeed++; renderAutoPlan(); showToast('Shuffled filler targets (goals stay locked)'); });
+      document.getElementById('btn-plan-copy').addEventListener('click', () => {
+        const blocks = (state.autoPlanBlocks || []).filter(b => b.target);
+        if (!blocks.length) { showToast('No plan to copy'); return; }
+        const scopeName = SCOPES[state.scope].name;
+        const lines = [
+          `Tonight's Auto Plan — ${state.date} (${state.location.name}, ${scopeName})`,
+          ...blocks.map(b => `• ${formatClock(b.startH)}–${formatClock(b.endH)} (${b.hrs.toFixed(1)}h): ${b.target.common} (${b.target.name}) [${b.role} · LP ${b.target.lp} · TS ${b.target.sf.total}]`)
+        ];
+        copyTextSafe(lines.join('\n'));
+      });
+      document.getElementById('autoplan-view').addEventListener('click', e => {
+        const logBtn = e.target.closest('.plan-log-btn');
+        if (logBtn) {
+          e.stopPropagation();
+          openLogModal(logBtn.dataset.planLog);
+          return;
+        }
+        const row = e.target.closest('[data-plan-id]');
+        if (row) openDetailModal(row.dataset.planId);
+      });
 
       // Log modal controls
       const closeLog = () => document.getElementById('log-modal').classList.add('hidden');
@@ -2853,8 +3434,29 @@
         renderGrid();
       });
       document.getElementById('input-search').addEventListener('input', e => { state.search = e.target.value; renderGrid(); });
+      const sWin = document.getElementById('slider-win-start');
+      const eWin = document.getElementById('slider-win-end');
+      sWin.addEventListener('input', () => {
+        let sv = parseInt(sWin.value, 10);
+        if (sv >= state.timeWinEndIdx) sv = Math.max(0, state.timeWinEndIdx - 1);
+        state.timeWinStartIdx = sv;
+        syncTimeWindowSliders(false);
+        renderGrid();
+      });
+      eWin.addEventListener('input', () => {
+        let ev = parseInt(eWin.value, 10);
+        if (ev <= state.timeWinStartIdx) ev = Math.min(parseInt(eWin.max, 10), state.timeWinStartIdx + 1);
+        state.timeWinEndIdx = ev;
+        syncTimeWindowSliders(false);
+        renderGrid();
+      });
+      document.getElementById('btn-reset-time-win').addEventListener('click', () => {
+        syncTimeWindowSliders(true);
+        renderGrid();
+      });
       document.getElementById('btn-reset-filters').addEventListener('click', () => {
         state.filter = 'all'; state.overrideLpOff = false; state.search = ''; document.getElementById('input-search').value = '';
+        syncTimeWindowSliders(true);
         renderHeaderControls(); renderGrid();
       });
 
