@@ -2706,10 +2706,16 @@
           lastDate: state.date
         };
         persistShotLog(state.shotLog);
+        // Clear cached objective pick if this save adds/updates an active goal so Tonight's Objective updates immediately
+        if (goalVal > 0 && state.shotLog[tid].hours < goalVal && !hidden) {
+          state.objectiveTargetId = null;
+        }
+        const savedScrollY = window.scrollY;
         closeLog();
         renderHeaderControls();
         renderObjective(false);
         renderGrid();
+        requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
         showToast(hidden ? 'Logged & moved to Shot Log!' : 'Shooting log updated!');
       });
       document.getElementById('log-remove-btn').addEventListener('click', () => {
@@ -2717,10 +2723,13 @@
         if (!tid) return;
         delete state.shotLog[tid];
         persistShotLog(state.shotLog);
+        const savedScrollY = window.scrollY;
+        if (state.objectiveTargetId === tid) state.objectiveTargetId = null;
         closeLog();
         renderHeaderControls();
         renderObjective(false);
         renderGrid();
+        requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
         showToast('Removed from Shot Log');
       });
 
