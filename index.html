@@ -778,6 +778,17 @@
           <input id="log-goal" type="number" step="0.5" min="0" placeholder="e.g. 8" class="w-full rounded-xl px-2.5 py-2 text-sm tabular-nums border" />
         </div>
       </div>
+      <div>
+        <label for="log-scope" class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Scope for Goal / Log</label>
+        <select id="log-scope" class="w-full rounded-xl bg-[#0e0e11] border border-[#2c2c34] px-2.5 py-2 text-xs font-medium text-[#efeadd] focus:outline-none focus:border-[#e5a93b]">
+          <option value="any">Any scope (shared — keeps older logs unchanged)</option>
+          <option value="s50pro">Seestar S50 Pro</option>
+          <option value="s30pro">Seestar S30 Pro</option>
+          <option value="s30plus">Seestar S30 Plus</option>
+          <option value="s50">Seestar S50</option>
+          <option value="s30">Seestar S30</option>
+        </select>
+      </div>
       <div id="log-existing-summary" class="hidden rounded-xl bg-stone-900 border border-[#27272e] p-2.5 text-xs text-stone-300 tabular-nums"></div>
       <div class="space-y-2">
         <div class="flex items-center justify-between">
@@ -2135,8 +2146,8 @@
       // Sort
       list.sort((a, b) => {
         if (state.sort === 'starframe') {
-          const aGoalReady = (state.shotLog[a.id] && Number(state.shotLog[a.id].goal || 0) > 0 && state.shotLog[a.id].hours < Number(state.shotLog[a.id].goal) && a.hoursAbove30 >= 1.5 && a.moonFriendly) ? 1 : 0;
-          const bGoalReady = (state.shotLog[b.id] && Number(state.shotLog[b.id].goal || 0) > 0 && state.shotLog[b.id].hours < Number(state.shotLog[b.id].goal) && b.hoursAbove30 >= 1.5 && b.moonFriendly) ? 1 : 0;
+          const aGoalReady = (state.shotLog[a.id] && goalMatchesScope(state.shotLog[a.id], state.scope) && Number(state.shotLog[a.id].goal || 0) > 0 && state.shotLog[a.id].hours < Number(state.shotLog[a.id].goal) && a.hoursAbove30 >= 1.5 && a.moonFriendly) ? 1 : 0;
+          const bGoalReady = (state.shotLog[b.id] && goalMatchesScope(state.shotLog[b.id], state.scope) && Number(state.shotLog[b.id].goal || 0) > 0 && state.shotLog[b.id].hours < Number(state.shotLog[b.id].goal) && b.hoursAbove30 >= 1.5 && b.moonFriendly) ? 1 : 0;
           if (aGoalReady !== bGoalReady) return bGoalReady - aGoalReady;
           return b.sf.total - a.sf.total || b.hoursAbove30 - a.hoursAbove30;
         }
@@ -2681,7 +2692,7 @@
           const sf = computeStarFrameScore(t, framing, state.nightData);
           const rar = getRarityMeta(t.rarity || 1);
           const lg = state.shotLog[t.id];
-          const hasActiveGoal = lg && Number(lg.goal || 0) > 0 && lg.hours < Number(lg.goal);
+          const hasActiveGoal = lg && goalMatchesScope(lg, state.scope) && Number(lg.goal || 0) > 0 && lg.hours < Number(lg.goal);
           const goalBoost = hasActiveGoal ? 60 : 0; // Active goals always take priority when ready to shoot!
           const objScore = sf.total + rar.bonus + goalBoost;
           return { ...t, framing, sf, rar, hasActiveGoal, logEntry: lg || null, objScore };
@@ -2723,6 +2734,10 @@
       return chosen;
     }
 
+    function goalMatchesScope(lg, scopeId) {
+      return !lg || !lg.scope || lg.scope === 'any' || lg.scope === scopeId;
+    }
+
     function buildAutoPlan(shuffleSeed = 0) {
       const night = state.nightData;
       const loc = state.location;
@@ -2744,7 +2759,7 @@
           const goalHrs = lg && lg.goal ? Number(lg.goal) : 0;
           const loggedHrs = lg ? Number(lg.hours || 0) : 0;
           const remainingGoalHrs = goalHrs > loggedHrs ? (goalHrs - loggedHrs) : 0;
-          const hasActiveGoal = remainingGoalHrs > 0.1;
+          const hasActiveGoal = remainingGoalHrs > 0.1 && goalMatchesScope(lg, state.scope);
           const inQueue = state.queue.includes(t.id);
           const isHiddenLogged = lg && lg.hidden && !hasActiveGoal;
           const bExp = computeBortleExp(t.exp, t.band, state.bortle);
@@ -3070,8 +3085,9 @@
 
       list.innerHTML = activeBlocks.map(b => {
         const t = b.target;
+        const goalScopeTag = (b.role === 'GOAL' && t.lg && t.lg.scope && t.lg.scope !== 'any' && SCOPES[t.lg.scope]) ? ` · ${SCOPES[t.lg.scope].short}` : '';
         const roleBadge = b.role === 'GOAL'
-          ? '<span class="px-1.5 py-0.5 rounded bg-[#e5a93b]/20 border border-[#e5a93b]/60 text-[10px] font-bold text-[#f5cb75] shrink-0">GOAL</span>'
+          ? `<span class="px-1.5 py-0.5 rounded bg-[#e5a93b]/20 border border-[#e5a93b]/60 text-[10px] font-bold text-[#f5cb75] shrink-0 whitespace-nowrap">GOAL${goalScopeTag}</span>`
           : b.role === 'QUEUE'
             ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold text-sky-200 shrink-0">QUEUE</span>'
             : '<span class="px-1.5 py-0.5 rounded bg-stone-800 border border-[#2c2c34] text-[10px] font-bold text-stone-300 shrink-0">AUTO</span>';
@@ -3199,6 +3215,8 @@
       document.getElementById('log-hours').value = outOfSeason ? '0' : (existing ? '1.0' : '1.5');
       document.getElementById('log-nights').value = outOfSeason ? '0' : '1';
       document.getElementById('log-goal').value = (existing && existing.goal) ? existing.goal : '';
+      const logScopeEl = document.getElementById('log-scope');
+      if (logScopeEl) logScopeEl.value = existing ? (existing.scope || 'any') : state.scope;
       const hasUnfinishedGoal = existing && Number(existing.goal || 0) > 0 && existing.hours < Number(existing.goal);
       document.getElementById('log-hide-toggle').checked = existing ? (hasUnfinishedGoal ? false : !!existing.hidden) : true;
 
@@ -3342,11 +3360,14 @@
         const goalVal = Math.max(0, parseFloat(document.getElementById('log-goal').value) || 0);
         const hidden = document.getElementById('log-hide-toggle').checked;
         const prev = state.shotLog[tid] || { hours: 0, nights: 0, hidden: true, goal: 0 };
+        const logScopeEl = document.getElementById('log-scope');
+        const chosenScope = logScopeEl ? logScopeEl.value : 'any';
         state.shotLog[tid] = {
           hours: Number((prev.hours + addH).toFixed(2)),
           nights: prev.nights + addN,
           goal: goalVal,
           hidden,
+          scope: chosenScope,
           photo: state.pendingLogPhoto || null,
           lastDate: state.date
         };
