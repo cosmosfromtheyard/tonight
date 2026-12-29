@@ -3015,6 +3015,7 @@
             locSelect.value = 'custom';
             fullRender();
             showToast('On-device location set (never uploaded)');
+            fetchTonightWeather();
           },
           () => showToast('Location blocked — pick a city or Custom'),
           { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
