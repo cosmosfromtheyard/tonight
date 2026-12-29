@@ -492,6 +492,15 @@
       </div>
 
       <div class="p-4 sm:p-5 space-y-5">
+        <!-- Real DSS2 Color Sky Survey + Exact-Scale FOV Framing Overlay (lazy-loaded on open) -->
+        <div id="modal-dss-wrap" class="relative mx-auto rounded-xl overflow-hidden border border-[#27272e] bg-[#09090b] w-full max-w-[340px] aspect-square flex items-center justify-center">
+          <div id="modal-dss-loading" class="text-[11px] font-mono text-stone-500 px-4 text-center">Loading real DSS2 sky survey frame…</div>
+          <img id="modal-dss-img" alt="" class="hidden w-full h-full object-cover" referrerpolicy="no-referrer" />
+          <div id="modal-dss-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+          <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 border border-white/10 text-[9px] font-mono text-stone-300 backdrop-blur-sm">DSS2 Color · CDS</div>
+          <div id="modal-dss-fov" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/75 border border-white/10 text-[9px] font-mono text-stone-200 backdrop-blur-sm"></div>
+        </div>
+
         <!-- Quick Shoot Checklist -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="modal-stats-row"></div>
 
@@ -1371,8 +1380,10 @@
         badgeClass = 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40';
       } else if (fill > 1.15) {
         const exceedsSensor = (target.maj > scope.fovH * 1.05 || target.min > scope.fovW * 1.05);
-        score = Math.max(25, Math.round(54 - Math.min(28, (fill - 1.15) * 18)));
-        label = exceedsSensor ? 'Needs Mosaic' : 'Fits Full Frame';
+        score = exceedsSensor
+          ? Math.max(64, Math.round(76 - Math.min(12, (fill - 1.15) * 8)))
+          : Math.max(70, Math.round(82 - Math.min(10, (fill - 1.15) * 12)));
+        label = exceedsSensor ? 'Mosaic / Core' : 'Fits Full Frame';
         badgeClass = exceedsSensor
           ? 'bg-amber-500/20 text-amber-200 border-amber-400/40'
           : 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40';
@@ -2199,6 +2210,59 @@
       document.getElementById('modal-crop-label').textContent = CROPS[state.crop].label;
 
       const winText = t.hoursAbove30 > 0 ? `${formatClock(t.winStart)} – ${formatClock(t.winEnd)}` : 'Below 30°';
+      // Lazy-load DSS2 Color sky-survey cutout scaled to exact active scope FOV + transparent sensor/crop overlay
+      const dssImg = document.getElementById('modal-dss-img');
+      const dssLoading = document.getElementById('modal-dss-loading');
+      const dssFov = document.getElementById('modal-dss-fov');
+      const dssOverlay = document.getElementById('modal-dss-overlay');
+      if (dssImg && dssLoading) {
+        const activeScope = SCOPES[state.scope];
+        const activeDims = getCropDims(activeScope, state.crop);
+        const cropW_arcmin = (activeDims.wPx * activeScope.pixelScale) / 60;
+        const cropH_arcmin = (activeDims.hPx * activeScope.pixelScale) / 60;
+        // Square survey FOV = 1.35× full sensor height so the full sensor frame sits inside with sky padding
+        const fovArcmin = activeScope.fovH * 1.35;
+        const fovDeg = fovArcmin / 60;
+        const raDeg = (t.ra * 15).toFixed(4);
+        const decDeg = t.dec.toFixed(4);
+        const dssUrl = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=512&height=512&fov=${fovDeg.toFixed(4)}&ra=${raDeg}&dec=${decDeg}&format=jpg`;
+
+        // Draw exact-scale transparent sensor & crop SVG overlay on top of the real sky photo
+        if (dssOverlay) {
+          const sW = ((activeScope.fovW / fovArcmin) * 100).toFixed(2);
+          const sH = ((activeScope.fovH / fovArcmin) * 100).toFixed(2);
+          const cW = ((cropW_arcmin / fovArcmin) * 100).toFixed(2);
+          const cH = ((cropH_arcmin / fovArcmin) * 100).toFixed(2);
+          const sX = ((100 - parseFloat(sW)) / 2).toFixed(2);
+          const sY = ((100 - parseFloat(sH)) / 2).toFixed(2);
+          const cX = ((100 - parseFloat(cW)) / 2).toFixed(2);
+          const cY = ((100 - parseFloat(cH)) / 2).toFixed(2);
+          dssOverlay.innerHTML = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="${sX}" y="${sY}" width="${sW}" height="${sH}" rx="0.8"
+                fill="none" stroke="${activeScope.accent}" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.9"/>
+              <rect x="${cX}" y="${cY}" width="${cW}" height="${cH}" rx="0.6"
+                fill="none" stroke="#fbbf24" stroke-width="0.95" opacity="0.95"/>
+            </svg>`;
+        }
+
+        dssImg.classList.add('hidden');
+        dssLoading.classList.remove('hidden');
+        dssLoading.textContent = 'Loading real DSS2 sky survey frame…';
+        if (dssFov) dssFov.textContent = `${activeScope.short} · ${CROPS[state.crop].short}`;
+        dssImg.onload = () => {
+          dssLoading.classList.add('hidden');
+          dssImg.classList.remove('hidden');
+        };
+        dssImg.onerror = () => {
+          dssImg.classList.add('hidden');
+          dssLoading.classList.remove('hidden');
+          dssLoading.textContent = 'Sky survey preview unavailable (offline or blocked)';
+        };
+        dssImg.alt = `DSS2 sky survey image of ${t.common} (${t.name})`;
+        dssImg.src = dssUrl;
+      }
+
       document.getElementById('modal-stats-row').innerHTML = `
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
           <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Time > 30°</div>
